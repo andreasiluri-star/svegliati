@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Background -->
+  <rect width="400" height="400" fill="#000000" rx="88"/>
+
+  <!-- Moon crescent -->
+  <g transform="translate(200, 168)">
+    <!-- Full circle -->
+    <circle cx="0" cy="0" r="72" fill="#ffffff"/>
+    <!-- Cutout to create crescent -->
+    <circle cx="28" cy="-18" r="62" fill="#000000"/>
+  </g>
+
+  <!-- Sleep wave -->
+  <path
+    d="M 90 272 Q 122 248 155 272 Q 188 296 220 272 Q 252 248 285 272 Q 308 289 310 272"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
