@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SvegliaTi</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --light: #f5f5f7;
+  --border: #d2d2d7;
+  --black: #000000;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  font-family: -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+  padding: 60px 24px;
+}
+
+.container {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: clamp(48px, 10vw, 80px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--black);
+}
+
+.subtitle {
+  font-size: clamp(17px, 3vw, 21px);
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 12px;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+/* Clock */
+.clock-section {
+  text-align: center;
+  margin-bottom: 56px;
+  width: 100%;
+}
+
+.clock-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.live-clock {
+  font-size: clamp(72px, 20vw, 120px);
+  font-weight: 200;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-clock .sep {
+  font-weight: 100;
+  opacity: 0.35;
+  animation: fade 1s ease-in-out infinite;
+}
+@keyframes fade { 0%,100%{opacity:0.35} 50%{opacity:0.08} }
+
+/* Main CTA button */
+.btn-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 40px;
+  background: var(--black);
+  color: #ffffff;
+  border: none;
+  border-radius: 980px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+  margin-bottom: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+.btn-now:hover { background: #1d1d1f; transform: scale(1.02); }
+.btn-now:active { transform: scale(0.98); }
+
+/* Manual link */
+.manual-link {
+  font-size: 15px;
+  font-weight: 400;
+  color: #0071e3;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 0;
+  transition: opacity 0.15s;
+  letter-spacing: -0.01em;
+}
+.manual-link:hover { opacity: 0.7; text-decoration: underline; }
+
+/* Manual controls */
+.manual-panel {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  width: 100%;
+  transition: max-height 0.42s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease, margin 0.3s ease;
+  margin-top: 0;
+}
+.manual-panel.open {
+  max-height: 200px;
+  opacity: 1;
+  margin-top: 32px;
+}
+
+.manual-inner {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  background: var(--light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.manual-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-adj {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 300;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.btn-adj:hover { background: var(--black); color: #fff; border-color: var(--black); }
+.btn-adj:active { transform: scale(0.9); }
+
+.ctrl-value {
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.colon-sep {
+  font-size: 28px;
+  font-weight: 200;
+  color: var(--muted);
+  margin-top: -2px;
+}
+
+.btn-manual-calc {
+  padding: 12px 28px;
+  background: var(--black);
+  color: #fff;
+  border: none;
+  border-radius: 980px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+  letter-spacing: -0.01em;
+}
+.btn-manual-calc:hover { background: #1d1d1f; transform: scale(1.02); }
+.btn-manual-calc:active { transform: scale(0.97); }
+
+/* Divider */
+.divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  margin: 56px 0 48px;
+}
+
+/* Results */
+.results {
+  width: 100%;
+  display: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.results.show { opacity: 1; transform: translateY(0); }
+
+.results-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.bedtime-echo {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 40px;
+  letter-spacing: -0.01em;
+}
+.bedtime-echo strong {
+  font-weight: 500;
+  color: var(--black);
+}
+
+.wake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-top: 1px solid var(--border);
+}
+
+.wake-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  animation: rowIn 0.4s ease both;
+  transition: background 0.15s;
+  cursor: default;
+}
+@keyframes rowIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.wake-left {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.wake-time {
+  font-size: clamp(32px, 8vw, 44px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  color: var(--black);
+  font-variant-numeric: tabular-nums;
+}
+.wake-item.best .wake-time { font-weight: 500; }
+
+.wake-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--black);
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 980px;
+}
+
+.wake-right {
+  text-align: right;
+}
+.wake-cycles {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+.wake-hrs {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.note {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 32px;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="eyebrow">Sleep · Cycles · Wake</div>
+    <h1>SvegliaTi.</h1>
+    <p class="subtitle">Svegliati nel momento giusto.<br>Ogni volta.</p>
+  </header>
+
+  <div class="clock-section">
+    <div class="clock-label">Adesso</div>
+    <div class="live-clock">
+      <span id="lc-h">00</span><span class="sep">:</span><span id="lc-m">00</span>
+    </div>
+  </div>
+
+  <button class="btn-now" onclick="calcNow()">
+    Vado a letto adesso
+  </button>
+
+  <span class="manual-link" id="manual-link" onclick="toggleManual()">Scegli tu l'ora</span>
+
+  <div class="manual-panel" id="manual-panel">
+    <div class="manual-inner">
+      <div class="manual-row">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Ore</div>
+          <div class="ctrl-row">
+            <button class="btn-adj" onclick="adj('h',-1)">−</button>
+            <span class="ctrl-value" id="h-val">23</span>
+            <button class="btn-adj" onclick="adj('h',1)">+</button>
+          </div>
+        </div>
+        <span class="colon-sep">:</span>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Minuti</div>
+          <div class="ctrl-row">
+            <button class="btn-adj" onclick="adj('m',-15)">−</button>
+            <span class="ctrl-value" id="m-val">00</span>
+            <button class="btn-adj" onclick="adj('m',15)">+</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-manual-calc" onclick="calcManual()">Calcola</button>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="divider"></div>
+    <div class="results-eyebrow">Orari di risveglio</div>
+    <div class="bedtime-echo" id="bedtime-echo"></div>
+    <div class="wake-list" id="wake-list"></div>
+    <p class="note">
+      Ogni ciclo del sonno dura circa 90 minuti.<br>
+      Include 14 minuti stimati per addormentarsi.
+    </p>
+  </div>
+</div>
+
+<script>
+  let mH = 23, mM = 0, manualOpen = false;
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function tickClock() {
+    const now = new Date();
+    document.getElementById('lc-h').textContent = pad(now.getHours());
+    document.getElementById('lc-m').textContent = pad(now.getMinutes());
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  function toggleManual() {
+    manualOpen = !manualOpen;
+    document.getElementById('manual-panel').classList.toggle('open', manualOpen);
+    document.getElementById('manual-link').textContent = manualOpen ? 'Nascondi' : "Scegli tu l'ora";
+  }
+
+  function adj(type, delta) {
+    if (type === 'h') mH = (mH + delta + 24) % 24;
+    else mM = (mM + delta + 60) % 60;
+    document.getElementById('h-val').textContent = pad(mH);
+    document.getElementById('m-val').textContent = pad(mM);
+  }
+
+  function calcNow() {
+    const now = new Date();
+    showResults(now.getHours(), now.getMinutes());
+  }
+  function calcManual() { showResults(mH, mM); }
+
+  function showResults(h, m) {
+    const bedTotal = h * 60 + m + 14;
+    document.getElementById('bedtime-echo').innerHTML =
+      `Letto alle <strong>${pad(h)}:${pad(m)}</strong>`;
+
+    const list = document.getElementById('wake-list');
+    list.innerHTML = '';
+
+    for (let c = 2; c <= 6; c++) {
+      const wMin = (bedTotal + c * 90) % 1440;
+      const wH = Math.floor(wMin / 60);
+      const wM = wMin % 60;
+      const hrs = (c * 90 / 60).toFixed(1);
+      const best = c >= 5;
+
+      const el = document.createElement('div');
+      el.className = 'wake-item' + (best ? ' best' : '');
+      el.style.animationDelay = `${(c-2)*0.07}s`;
+      el.innerHTML = `
+        <div class="wake-left">
+          <div class="wake-time">${pad(wH)}:${pad(wM)}</div>
+          ${best ? '<span class="wake-badge">Ideale</span>' : ''}
+        </div>
+        <div class="wake-right">
+          <div class="wake-cycles">${c} cicli</div>
+          <div class="wake-hrs">${hrs} ore</div>
+        </div>
+      `;
+      list.appendChild(el);
+    }
+
+    const results = document.getElementById('results');
+    results.style.display = 'block';
+    requestAnimationFrame(() => {
+      results.classList.add('show');
+      setTimeout(() => results.scrollIntoView({ behavior:'smooth', block:'nearest' }), 80);
+    });
+  }
+</script>
+</body>
+</html>
